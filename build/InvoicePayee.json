@@ -1,0 +1,378 @@
+{
+  "contract": "InvoicePayee",
+  "compiler": "0.8.26+commit.8a97fa7a.Emscripten.clang",
+  "evmVersion": "shanghai",
+  "optimizer": {
+    "enabled": true,
+    "runs": 200
+  },
+  "abi": [
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "token_",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "constructor"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "id",
+          "type": "uint256"
+        }
+      ],
+      "name": "AlreadyCancelled",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "id",
+          "type": "uint256"
+        }
+      ],
+      "name": "AlreadyPaid",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "EmptyNameHash",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "ExpiryInPast",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "id",
+          "type": "uint256"
+        }
+      ],
+      "name": "InvoiceExpired",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "id",
+          "type": "uint256"
+        }
+      ],
+      "name": "InvoiceNotFound",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "id",
+          "type": "uint256"
+        }
+      ],
+      "name": "NotPayee",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "id",
+          "type": "uint256"
+        }
+      ],
+      "name": "PayeeNameMismatch",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "Reentrant",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "TransferFailed",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "ZeroAmount",
+      "type": "error"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "id",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "payee",
+          "type": "address"
+        }
+      ],
+      "name": "InvoiceCancelled",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "id",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "payee",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "amount",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint64",
+          "name": "expiry",
+          "type": "uint64"
+        },
+        {
+          "indexed": false,
+          "internalType": "bytes32",
+          "name": "nameHash",
+          "type": "bytes32"
+        },
+        {
+          "indexed": false,
+          "internalType": "bytes32",
+          "name": "memoHash",
+          "type": "bytes32"
+        }
+      ],
+      "name": "InvoiceCreated",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "id",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "payer",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "payee",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "amount",
+          "type": "uint256"
+        }
+      ],
+      "name": "InvoicePaid",
+      "type": "event"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "id",
+          "type": "uint256"
+        }
+      ],
+      "name": "cancelInvoice",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "amount",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint64",
+          "name": "expiry",
+          "type": "uint64"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "nameHash",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "memoHash",
+          "type": "bytes32"
+        }
+      ],
+      "name": "createInvoice",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "id",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "id",
+          "type": "uint256"
+        }
+      ],
+      "name": "getInvoice",
+      "outputs": [
+        {
+          "components": [
+            {
+              "internalType": "address",
+              "name": "payee",
+              "type": "address"
+            },
+            {
+              "internalType": "uint256",
+              "name": "amount",
+              "type": "uint256"
+            },
+            {
+              "internalType": "uint64",
+              "name": "expiry",
+              "type": "uint64"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "nameHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bytes32",
+              "name": "memoHash",
+              "type": "bytes32"
+            },
+            {
+              "internalType": "bool",
+              "name": "paid",
+              "type": "bool"
+            },
+            {
+              "internalType": "bool",
+              "name": "cancelled",
+              "type": "bool"
+            },
+            {
+              "internalType": "address",
+              "name": "payer",
+              "type": "address"
+            }
+          ],
+          "internalType": "struct InvoicePayee.Invoice",
+          "name": "",
+          "type": "tuple"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "id",
+          "type": "uint256"
+        }
+      ],
+      "name": "isPayable",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "nextInvoiceId",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "id",
+          "type": "uint256"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "expectedNameHash",
+          "type": "bytes32"
+        }
+      ],
+      "name": "payInvoice",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "token",
+      "outputs": [
+        {
+          "internalType": "contract IERC20",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    }
+  ],
+  "bytecode": "0x60a060405260015f5560016002553480156017575f80fd5b50604051610a31380380610a318339810160408190526034916087565b6001600160a01b03811660775760405162461bcd60e51b81526020600482015260076024820152660746f6b656e3d360cc1b604482015260640160405180910390fd5b6001600160a01b031660805260b2565b5f602082840312156096575f80fd5b81516001600160a01b038116811460ab575f80fd5b9392505050565b6080516109606100d15f395f818161012001526105a501526109605ff3fe608060405234801561000f575f80fd5b506004361061007a575f3560e01c80639909651e116100585780639909651e146100d05780639f7d647d146100e5578063da9c273d14610108578063fc0c546a1461011b575f80fd5b80633a23cc0a1461007e5780636ff2a953146100a75780639070b361146100bd575b5f80fd5b61009161008c3660046107e3565b61015a565b60405161009e91906107fa565b60405180910390f35b6100af5f5481565b60405190815260200161009e565b6100af6100cb366004610881565b610262565b6100e36100de3660046108c7565b61043b565b005b6100f86100f33660046107e3565b610684565b604051901515815260200161009e565b6100e36101163660046107e3565b6106e6565b6101427f000000000000000000000000000000000000000000000000000000000000000081565b6040516001600160a01b03909116815260200161009e565b60408051610100810182525f80825260208201819052918101829052606081018290526080810182905260a0810182905260c0810182905260e08101919091525f828152600160205260409020546001600160a01b03166101d657604051630bc917e760e31b8152600481018390526024015b60405180910390fd5b505f908152600160208181526040928390208351610100808201865282546001600160a01b0390811683529483015493820193909352600282015467ffffffffffffffff169481019490945260038101546060850152600481015460808501526005015460ff808216151560a0860152918104909116151560c08401526201000090041660e082015290565b5f845f0361028357604051631f2a200560e01b815260040160405180910390fd5b428467ffffffffffffffff16116102ad5760405163079955a160e41b815260040160405180910390fd5b826102cb5760405163cd4a8e1d60e01b815260040160405180910390fd5b5f805490806102d9836108e7565b909155506040805161010080820183523380835260208084018b815267ffffffffffffffff808c16868801908152606087018c8152608088018c81525f60a08a0181815260c08b0182815260e08c018381528e84526001998a9052928d90209b518c546001600160a01b039182166001600160a01b0319909116178d559751988c0198909855935160028b0180549190961667ffffffffffffffff199091161790945590516003890155516004880155516005909601805493519151909216620100000262010000600160b01b031991151590950261ff00199615159690961661ffff199093169290921794909417169190911790915590519192509082907fc1045fb36696755109e138036c4b73aa68272908b2bf6270eeebecb3b39905879061042b90899089908990899093845267ffffffffffffffff9290921660208401526040830152606082015260800190565b60405180910390a3949350505050565b60025460011461045e5760405163769dd35360e11b815260040160405180910390fd5b600280555f82815260016020526040902080546001600160a01b031661049a57604051630bc917e760e31b8152600481018490526024016101cd565b600581015460ff16156104c357604051630c25d88760e31b8152600481018490526024016101cd565b6005810154610100900460ff16156104f15760405163f870244760e01b8152600481018490526024016101cd565b600281015467ffffffffffffffff1642111561052357604051633675e9cd60e01b8152600481018490526024016101cd565b8060030154821461054a57604051631c993d5560e31b8152600481018490526024016101cd565b600581018054620100003390810261ff01600160b01b03199092169190911760019081179092558254918301546040516323b872dd60e01b815260048101929092526001600160a01b03928316602483015260448201525f917f000000000000000000000000000000000000000000000000000000000000000016906323b872dd906064016020604051808303815f875af11580156105eb573d5f803e3d5ffd5b505050506040513d601f19601f8201168201806040525081019061060f919061090b565b90508061062f576040516312171d8360e31b815260040160405180910390fd5b815460018301546040519081526001600160a01b0390911690339086907f4894261bc8821cd0e09696d6fa3e110c4034efc8f207633c1e1d16b7ea07fe7b9060200160405180910390a4505060016002555050565b5f81815260016020526040812080546001600160a01b0316158015906106af5750600581015460ff16155b80156106c557506005810154610100900460ff16155b80156106df5750600281015467ffffffffffffffff164211155b9392505050565b5f81815260016020526040902080546001600160a01b031661071e57604051630bc917e760e31b8152600481018390526024016101cd565b80546001600160a01b0316331461074b57604051638c609fad60e01b8152600481018390526024016101cd565b600581015460ff161561077457604051630c25d88760e31b8152600481018390526024016101cd565b6005810154610100900460ff16156107a25760405163f870244760e01b8152600481018390526024016101cd565b60058101805461ff001916610100179055604051339083907f1893bd55c53ca5d28463267b3794ea27b1c3fc3b0cc5f86e0c5b613ad4156f08905f90a35050565b5f602082840312156107f3575f80fd5b5035919050565b5f6101008201905060018060a01b0383511682526020830151602083015267ffffffffffffffff6040840151166040830152606083015160608301526080830151608083015260a0830151151560a083015260c083015161085f60c084018215159052565b5060e083015161087a60e08401826001600160a01b03169052565b5092915050565b5f805f8060808587031215610894575f80fd5b84359350602085013567ffffffffffffffff811681146108b2575f80fd5b93969395505050506040820135916060013590565b5f80604083850312156108d8575f80fd5b50508035926020909101359150565b5f6001820161090457634e487b7160e01b5f52601160045260245ffd5b5060010190565b5f6020828403121561091b575f80fd5b815180151581146106df575f80fdfea2646970667358221220cd1ebf25fd00afa74e27f4cdfdd22d1c6fb2363050c890efeec677dc4defb0bb64736f6c634300081a0033"
+}
