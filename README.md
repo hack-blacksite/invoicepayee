@@ -163,3 +163,9 @@ Only the builder's own test wallet can sign; this repo never touches keys.
 4. Top 5 present a 3–5 minute live demo on 15 Dec 2026, 06:00 UTC — script:
    create invoice → wrong name rejected → correct name pays exact amount →
    show `InvoicePaid` on the explorer.
+
+## Status (12 Dec 2026)
+
+- The DoraHacks submission deadline stated above (11 Dec 2026, 08:00 UTC) has passed. This repository does not claim a submission or an on-chain deployment: the on-chain evidence section above is still pending, and no contract address or transaction hash is recorded here yet.
+- `.github/workflows/ci.yml` runs the unit tests and the offline demo on every push and pull request to `main`.
+- No keys, tokens or `.env` files are stored in this repository; signing always happens in the builder's own wallet.
